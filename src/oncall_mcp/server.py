@@ -4,9 +4,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 import httpx
+from mcp import MCPError
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.types import INVALID_PARAMS, ToolAnnotations
 from pydantic import Field
 
 from oncall_mcp import sources
@@ -279,9 +280,12 @@ def build_server(settings: Settings) -> MCPServer:
         description="Step-by-step investigation: error rate, logs and deploys, then a likely cause.",
     )
     def investigate_incident(service: str = "demo-api", minutes: str = "30") -> str:
-        service = service_or_error(service)
+        if service not in settings.allowed_services:
+            raise MCPError(
+                INVALID_PARAMS, f"Unknown service {service!r}. Allowed: {', '.join(settings.allowed_services)}."
+            )
         if not minutes.isdigit() or not 1 <= int(minutes) <= 1440:
-            raise ToolError("minutes must be a whole number from 1 to 1440.")
+            raise MCPError(INVALID_PARAMS, "minutes must be a whole number from 1 to 1440.")
         return INVESTIGATE_PROMPT.format(service=service, minutes=int(minutes))
 
     return server
