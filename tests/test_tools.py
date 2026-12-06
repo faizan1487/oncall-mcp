@@ -221,7 +221,7 @@ async def test_recent_deploys_with_missing_file(settings: Settings, tmp_path: Pa
 
 def mock_ready(prom_status: int = 200, loki_status: int = 200) -> None:
     respx.get(f"{PROM}/-/ready").respond(prom_status)
-    respx.get(f"{LOKI}/ready").respond(loki_status)
+    respx.get(f"{LOKI}/loki/api/v1/labels").respond(loki_status)
 
 
 @respx.mock
@@ -263,7 +263,7 @@ async def test_status_healthy(client: Client) -> None:
 @respx.mock
 async def test_status_when_prometheus_and_loki_are_down(client: Client) -> None:
     respx.get(f"{PROM}/-/ready").mock(side_effect=httpx.ConnectError("refused"))
-    respx.get(f"{LOKI}/ready").mock(side_effect=httpx.ReadTimeout("slow"))
+    respx.get(f"{LOKI}/loki/api/v1/labels").mock(side_effect=httpx.ReadTimeout("slow"))
     respx.get(PROM_RANGE).mock(side_effect=httpx.ConnectError("refused"))
 
     result = await client.call_tool("get_service_status", {})

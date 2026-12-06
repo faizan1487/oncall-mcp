@@ -172,7 +172,7 @@ def build_server(settings: Settings) -> MCPServer:
         async with client() as c:
             health = {
                 "prometheus": await sources.check_ready(c, f"{settings.prometheus_url}/-/ready"),
-                "loki": await sources.check_ready(c, f"{settings.loki_url}/ready"),
+                "loki": await sources.check_ready(c, f"{settings.loki_url}/loki/api/v1/labels"),
             }
             try:
                 rate: dict[str, Any] | None = await sources.fetch_error_rate(c, settings.prometheus_url, service, 15)
