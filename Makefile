@@ -1,4 +1,4 @@
-.PHONY: install test lint inspector http stdio
+.PHONY: install test lint inspector http stdio demo
 
 install:
 	uv sync
@@ -19,3 +19,6 @@ http:
 
 stdio:
 	uv run oncall-mcp
+
+demo:
+	uv run python scripts/demo_client.py
