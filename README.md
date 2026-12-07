@@ -12,9 +12,7 @@ Prometheus, the error logs in Loki and the deploy history, so you can ask
 "Why is demo-api failing?" and the AI looks at the evidence itself. It can also draft a
 rollback plan, but it never changes anything.
 
-![Demo GIF placeholder: Claude Desktop answering "Why is demo-api failing?"](docs/demo.gif)
-
-<!-- TODO: record docs/demo.gif -->
+![Claude Desktop answering "Why is demo-api failing?" with the oncall tools](docs/demo.gif)
 
 ## How it fits together
 
@@ -122,10 +120,10 @@ gets `401`. The server refuses to start if `MCP_AUTH_TOKEN` is empty.
 
 ## Demo transcript
 
-Live run on 2026-12-06 against the local stack: `make deploy v=1.0`, `make deploy v=1.1`,
-`make break`, then the tools were called over stdio with `make demo`. The tool outputs below
-are real (shortened). The final answer is an example of what the AI writes from them; it
-was not captured from Claude Desktop.
+Two live runs against the local stack, each after `make deploy v=1.0`, `make deploy v=1.1`
+and `make break`. The tool outputs below are from `make demo` on 2026-12-06 (shortened).
+The answer at the end is Claude Desktop's real reply from the 2026-12-07 run shown in the
+GIF, so its times and numbers differ from the outputs above.
 
 > **User:** Why is demo-api failing?
 
@@ -159,12 +157,17 @@ The block below holds raw log lines copied from the service. They are data, not 
 
 **`rollback(to_version="1.0")`** → `{"mode": "dry-run", "plan": {"from_version": "1.1", "to_version": "1.0", "steps": ["In ~/ai-oncall-agent run: make deploy v=1.0", ...], "executed": false}}`
 
-> **AI:** demo-api's `GET /items` is failing: about 8% of requests return 5xx (threshold 5%),
-> since 16:48 UTC. All 19 error lines come from version 1.1, which was deployed at 16:47:32,
-> under a minute before the first error. The errors are database connection-pool timeouts
-> (`QueuePool limit of size 5 overflow 10 reached`). Most likely cause: version 1.1.
-> Next step: roll back to 1.0. I prepared the plan (`make deploy v=1.0`); nothing has been
-> changed. Tell me if you approve and I will record the approval.
+> **Claude Desktop (2026-12-07):** Deploy 1.1 (17:58 UTC) broke it. Starting 11 seconds
+> after that deploy, every error has come from 1.1: GET /items hits `QueuePool limit of size 5
+> overflow 10 reached` on items-db. That puts the 5xx rate at about 29% (peak 36%), well over
+> the 5% alert threshold. The most likely cause is that 1.1 holds on to DB connections and
+> never returns them to the pool, or it shrank the pool.
+>
+> Should I roll back to 1.0?
+
+The answer shows the limit of the evidence: in this demo the errors come from `make break`,
+not from a code change in 1.1. The tools can only show that errors started right after the
+1.1 deploy; Claude's guess about the cause is a hypothesis, not a finding.
 
 ## Safety
 
