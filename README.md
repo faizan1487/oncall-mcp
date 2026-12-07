@@ -77,15 +77,14 @@ restart Claude Desktop. Use absolute paths: Claude Desktop does not use your she
 {
   "mcpServers": {
     "oncall": {
-      "command": "/Users/faizanahmed/.pyenv/versions/3.10.10/bin/uv",
-      "args": ["--directory", "/Users/faizanahmed/oncall-mcp", "run", "oncall-mcp"]
+      "command": "/path/to/uv",
+      "args": ["--directory", "/path/to/oncall-mcp", "run", "oncall-mcp"]
     }
   }
 }
 ```
 
-`command` is the real uv binary, not the pyenv shim (`which uv` shows the shim; the shim
-fails when it is started outside a pyenv-managed folder). The server reads its settings
+Run `which uv` to find your uv path. The server reads its settings
 from `~/oncall-mcp/.env`, so no `env` block is needed.
 
 Cursor takes the same `command` and `args` in `~/.cursor/mcp.json`.
@@ -96,7 +95,7 @@ The Inspector is the official debugging UI for MCP servers. It lists the tools a
 call them by hand.
 
 ```bash
-npx -y @modelcontextprotocol/inspector /Users/faizanahmed/.pyenv/versions/3.10.10/bin/uv --directory /Users/faizanahmed/oncall-mcp run oncall-mcp
+npx -y @modelcontextprotocol/inspector /path/to/uv --directory /path/to/oncall-mcp run oncall-mcp
 ```
 
 (`make inspector` runs the same thing.) Without the browser, in CLI mode:
